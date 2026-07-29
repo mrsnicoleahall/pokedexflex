@@ -3736,3 +3736,83 @@ a {
 	font-size: 0.85rem;
 	color: #c8402a;
 }
+
+/* ============================================================
+   Foil utilities (Redesign Phase 1) — the redesign signature.
+   Apply ONLY to hero surfaces: Trainer Card edge, VS burst, rank
+   medal, and gradient-clipped hero text. Never on body UI/buttons.
+   ============================================================ */
+
+/* Gradient-clipped text with a slow iridescent drift. */
+.foil-text {
+	background: var(--foil);
+	background-size: 220% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: foil-drift 9s ease-in-out infinite;
+}
+
+/* 1px iridescent border ring. Put on an element with border-radius; the ring
+   traces that radius. Uses mask-composite so only the border shows. */
+.foil-edge {
+	position: relative;
+}
+.foil-edge::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	background: var(--foil);
+	background-size: 220% 100%;
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+	animation: foil-drift 8s ease-in-out infinite;
+	pointer-events: none;
+}
+
+/* Solid foil fill — the VS burst and the rank medal sit on this. */
+.foil-surface {
+	background: var(--foil);
+	background-size: 200% 100%;
+	animation: foil-drift 5s ease-in-out infinite;
+}
+
+/* Diagonal light glare that sweeps across. Requires a positioned,
+   overflow-hidden parent; the glare is a non-interactive overlay. */
+.foil-glare {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		115deg,
+		transparent 38%,
+		rgba(255, 255, 255, 0.14) 48%,
+		rgba(180, 220, 255, 0.05) 54%,
+		transparent 64%
+	);
+	background-size: 250% 100%;
+	animation: foil-glare 7s ease-in-out infinite;
+}
+
+@keyframes foil-drift {
+	0%, 100% { background-position: 0% 0; }
+	50% { background-position: 100% 0; }
+}
+
+@keyframes foil-glare {
+	0%, 100% { background-position: 130% 0; }
+	50% { background-position: -30% 0; }
+}
+
+/* Motion is decorative — hold everything still when the user opts out. */
+@media (prefers-reduced-motion: reduce) {
+	.foil-text,
+	.foil-edge::before,
+	.foil-surface,
+	.foil-glare {
+		animation: none;
+	}
+}

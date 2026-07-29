@@ -12,6 +12,7 @@
     "publish": true
   },
   "dependencies": {
+    "@fontsource/hubot-sans": "^5.3.0",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "@fontsource/sora": "^5.2.8",

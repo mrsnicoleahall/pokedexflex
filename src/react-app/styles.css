@@ -15,7 +15,7 @@
 	--muted: #5b6472;
 	--hairline: #e3e8ef;
 
-	--font-display: "Sora", system-ui, sans-serif;
+	--font-display: "Hubot Sans", system-ui, sans-serif;
 	--font-body: "Inter", system-ui, sans-serif;
 	--font-mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -381,7 +381,7 @@ a {
 .page__title {
 	font-size: 1.4rem;
 	color: var(--ink);
-	font-family: "Sora", system-ui, sans-serif;
+	font-family: var(--font-display);
 	font-weight: 700;
 	letter-spacing: -0.01em;
 }

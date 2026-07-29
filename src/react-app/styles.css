@@ -15,7 +15,7 @@
 	--muted: #5b6472;
 	--hairline: #e3e8ef;
 
-	--font-display: "Sora", system-ui, sans-serif;
+	--font-display: "Hubot Sans", system-ui, sans-serif;
 	--font-body: "Inter", system-ui, sans-serif;
 	--font-mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -37,6 +37,14 @@
 	--brand-glow: radial-gradient(120% 120% at 15% 0%, #2f6fb0 0%, #133 60%, #0b1220 100%);
 	/* Single accent for active/highlight states — brand cyan-blue (replaces the stray orange fallback). */
 	--accent: #2f8fc9;
+
+	/* Foil — the redesign signature: the brand gradient widened into a true
+	   iridescence. Theme-independent (fixed hex, like --brand-grad). Applied
+	   ONLY to hero surfaces (card edge, VS burst, rank medal, gradient text). */
+	--foil: linear-gradient(115deg,
+		#4aa8dd 0%, #7b6cf6 22%, #f4a6c6 42%, #f4d06a 60%, #33b06a 82%, #4aa8dd 100%);
+	--foil-gold: #f4d06a;
+	--foil-violet: #7b6cf6;
 
 	color-scheme: light dark;
 }
@@ -381,7 +389,7 @@ a {
 .page__title {
 	font-size: 1.4rem;
 	color: var(--ink);
-	font-family: "Sora", system-ui, sans-serif;
+	font-family: var(--font-display);
 	font-weight: 700;
 	letter-spacing: -0.01em;
 }
@@ -3727,4 +3735,84 @@ a {
 	margin: 0.6rem 0 0;
 	font-size: 0.85rem;
 	color: #c8402a;
+}
+
+/* ============================================================
+   Foil utilities (Redesign Phase 1) — the redesign signature.
+   Apply ONLY to hero surfaces: Trainer Card edge, VS burst, rank
+   medal, and gradient-clipped hero text. Never on body UI/buttons.
+   ============================================================ */
+
+/* Gradient-clipped text with a slow iridescent drift. */
+.foil-text {
+	background: var(--foil);
+	background-size: 220% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: foil-drift 9s ease-in-out infinite;
+}
+
+/* 1px iridescent border ring. Put on an element with border-radius; the ring
+   traces that radius. Uses mask-composite so only the border shows. */
+.foil-edge {
+	position: relative;
+}
+.foil-edge::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	background: var(--foil);
+	background-size: 220% 100%;
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+	animation: foil-drift 8s ease-in-out infinite;
+	pointer-events: none;
+}
+
+/* Solid foil fill — the VS burst and the rank medal sit on this. */
+.foil-surface {
+	background: var(--foil);
+	background-size: 200% 100%;
+	animation: foil-drift 5s ease-in-out infinite;
+}
+
+/* Diagonal light glare that sweeps across. Requires a positioned,
+   overflow-hidden parent; the glare is a non-interactive overlay. */
+.foil-glare {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		115deg,
+		transparent 38%,
+		rgba(255, 255, 255, 0.14) 48%,
+		rgba(180, 220, 255, 0.05) 54%,
+		transparent 64%
+	);
+	background-size: 250% 100%;
+	animation: foil-glare 7s ease-in-out infinite;
+}
+
+@keyframes foil-drift {
+	0%, 100% { background-position: 0% 0; }
+	50% { background-position: 100% 0; }
+}
+
+@keyframes foil-glare {
+	0%, 100% { background-position: 130% 0; }
+	50% { background-position: -30% 0; }
+}
+
+/* Motion is decorative — hold everything still when the user opts out. */
+@media (prefers-reduced-motion: reduce) {
+	.foil-text,
+	.foil-edge::before,
+	.foil-surface,
+	.foil-glare {
+		animation: none;
+	}
 }

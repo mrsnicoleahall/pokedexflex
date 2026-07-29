@@ -38,6 +38,14 @@
 	/* Single accent for active/highlight states — brand cyan-blue (replaces the stray orange fallback). */
 	--accent: #2f8fc9;
 
+	/* Foil — the redesign signature: the brand gradient widened into a true
+	   iridescence. Theme-independent (fixed hex, like --brand-grad). Applied
+	   ONLY to hero surfaces (card edge, VS burst, rank medal, gradient text). */
+	--foil: linear-gradient(115deg,
+		#4aa8dd 0%, #7b6cf6 22%, #f4a6c6 42%, #f4d06a 60%, #33b06a 82%, #4aa8dd 100%);
+	--foil-gold: #f4d06a;
+	--foil-violet: #7b6cf6;
+
 	color-scheme: light dark;
 }
 

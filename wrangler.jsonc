@@ -42,7 +42,7 @@
 	],
 	"ai": {
 		"binding": "AI"
-	}
+	},
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
@@ -60,7 +60,10 @@
 	 * Note: Use secrets to store sensitive data.
 	 * https://developers.cloudflare.com/workers/configuration/secrets/
 	 */
-	// "vars": {  "MY_VARIABLE": "production_value" }
+	// APP_BASE_URL: the public origin used to build emailed magic links, so they
+	// point at the friendly domain instead of the *.workers.dev host that served
+	// the request. Set this to your custom domain once it's live.
+	"vars": { "APP_BASE_URL": "https://pokedexflex.com" }
 	/**
 	 * Service Bindings (communicate between multiple Workers)
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings

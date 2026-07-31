@@ -12,14 +12,16 @@ type AvatarProps = {
 	displayName: string | null;
 	hasAvatar: boolean;
 	size?: "sm" | "md" | "lg";
+	version?: number;
 };
 
-export function Avatar({ userId, displayName, hasAvatar, size = "md" }: AvatarProps) {
+export function Avatar({ userId, displayName, hasAvatar, size = "md", version }: AvatarProps) {
 	if (hasAvatar) {
+		const src = version ? `${avatarUrl(userId)}?v=${version}` : avatarUrl(userId);
 		return (
 			<img
 				className={`avatar avatar--${size}`}
-				src={avatarUrl(userId)}
+				src={src}
 				alt={displayName ? `${displayName}'s avatar` : "Trainer avatar"}
 			/>
 		);

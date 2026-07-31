@@ -16,14 +16,14 @@ import {
 	fetchPublicProfile,
 	fetchWall,
 	postToWall,
+	uploadAvatar,
 	type PublicProfileDto,
 	type WallPost,
 } from "../api";
 import { Avatar } from "../components/Avatar";
 import { FavoritesStrip } from "../components/FavoritesStrip";
-import { RankBadge } from "../components/RankBadge";
 import { PublicHeader } from "../components/PublicHeader";
-import { RibbonIcon } from "../ribbons/RibbonIcon";
+import { TrainerCard } from "../components/TrainerCard";
 import { PATHS, publicProfilePath, versusPath } from "../routes";
 
 type LoadState =
@@ -83,51 +83,77 @@ export function PublicProfile() {
 	);
 }
 
-function PublicProfileBody({ profile }: { profile: PublicProfileDto }) {
-	const { user } = useAuth();
+function PublicProfileBody({ profile: initial }: { profile: PublicProfileDto }) {
+	const { user, refresh } = useAuth();
+	const [profile, setProfile] = useState(initial);
+	const [avatarVersion, setAvatarVersion] = useState(0);
+	const isOwner = user?.handle != null && user.handle === profile.handle;
 	const canCompare = user?.handle != null && user.handle !== profile.handle;
+
+	// Keep in sync if the route/profile prop changes (navigating between handles).
+	useEffect(() => {
+		setProfile(initial);
+		setAvatarVersion(0);
+	}, [initial]);
+
+	async function onPhotoSelected(file: File) {
+		try {
+			await uploadAvatar(file);
+			// Re-fetch so hasAvatar flips true on first upload; bump the version to
+			// cache-bust the <img> when replacing an existing photo.
+			const fresh = await fetchPublicProfile(profile.handle);
+			if (fresh) setProfile(fresh);
+			setAvatarVersion((v) => v + 1);
+			await refresh(); // update the signed-in chrome (AccountMenu / Home)
+		} catch {
+			/* keep the current card; the picker can be retried */
+		}
+	}
 
 	return (
 		<>
-			<section className="public-profile__hero">
-				<Avatar userId={profile.userId} displayName={profile.displayName} hasAvatar={profile.hasAvatar} size="lg" />
-				<div>
-					<p className="hero__eyebrow">@{profile.handle}</p>
-					<h1 className="hero__title hero__title--slim">{profile.displayName ?? "Trainer"}</h1>
-					<RankBadge trainerScore={profile.trainerScore} rank={profile.rank} size="sm" />
-					{canCompare && (
-						<Link className="button button--primary public-profile__compare" to={versusPath(user!.handle!, profile.handle)}>
-							Compare with me
-						</Link>
-					)}
-				</div>
-			</section>
+			<TrainerCard
+				profile={profile}
+				editable={isOwner}
+				avatarVersion={avatarVersion}
+				onPhotoSelected={onPhotoSelected}
+			/>
 
-			<section className="public-profile__stats" aria-label="Collection stats">
-				<Stat label="Dex" value={profile.stats.dexCount} />
-				<Stat label="Shiny" value={profile.stats.shinySpeciesCount} />
-				<Stat label="Specimens" value={profile.stats.specimenCount} />
-				<Stat label="Ribbons" value={profile.stats.ribbonCount} />
-			</section>
+			{canCompare && (
+				<Link
+					className="button button--primary public-profile__compare"
+					to={versusPath(user!.handle!, profile.handle)}
+				>
+					Compare with me
+				</Link>
+			)}
 
 			<FavoritesStrip favorites={profile.favorites} />
 
-			{profile.showcase.length > 0 && (
-				<section className="public-profile__showcase" aria-label="Ribbon showcase">
-					<h2 className="ribbon-section__title">Trophy Wall</h2>
-					<div className="trophy-wall__grid">
-						{profile.showcase.map((r) => (
-							<div className="trophy-wall__slot" key={r.id}>
-								<RibbonIcon ribbon={{ id: r.id, category: r.category }} size={64} />
-								<span className="trophy-wall__name">{r.name}</span>
-							</div>
-						))}
-					</div>
-				</section>
-			)}
+			<ShareRow handle={profile.handle} />
 
 			<TrainerWall handle={profile.handle} trainerName={profile.displayName ?? `@${profile.handle}`} />
 		</>
+	);
+}
+
+function ShareRow({ handle }: { handle: string }) {
+	const [copied, setCopied] = useState(false);
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(`${window.location.origin}${publicProfilePath(handle)}`);
+			setCopied(true);
+			window.setTimeout(() => setCopied(false), 1500);
+		} catch {
+			/* clipboard unavailable; no-op */
+		}
+	}
+	return (
+		<div className="trainer-share">
+			<button type="button" className="button" onClick={copy}>
+				{copied ? "Copied!" : "Copy link"}
+			</button>
+		</div>
 	);
 }
 
@@ -254,14 +280,5 @@ function TrainerWall({ handle, trainerName }: { handle: string; trainerName: str
 				))}
 			</ul>
 		</section>
-	);
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-	return (
-		<div className="public-profile__stat">
-			<span className="public-profile__stat-value">{value.toLocaleString()}</span>
-			<span className="public-profile__stat-label">{label}</span>
-		</div>
 	);
 }

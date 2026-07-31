@@ -3990,3 +3990,10 @@ a {
 .trainer-card__trophies {
 	margin-top: 1rem;
 }
+
+/* ---------- Trainer share row (Foil Phase 2; share image is Phase K) ---------- */
+.trainer-share {
+	display: flex;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}

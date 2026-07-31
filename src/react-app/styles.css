@@ -3897,45 +3897,83 @@ a {
 
 /* ---------- Trainer Card (Foil Phase 2) ---------- */
 
-/* A bounded, centered collectible — the foil edge (Phase 1) + iridescent name
-   are the one "holo" signature; everything else stays quiet. */
+/* A Pokémon-style holofoil license: bounded collectible, live-foil header band,
+   framed portrait, holo name, Living Dex meter, device-style stat readout. The
+   foil edge + drifting band are the one signature; everything else stays quiet. */
 .trainer-card {
+	position: relative;
+	overflow: hidden;
 	background: var(--surface);
-	border-radius: 24px;
-	padding: 1.75rem;
-	display: flex;
-	flex-direction: column;
-	gap: 0.75rem;
-	max-width: 680px;
+	border-radius: 22px;
+	max-width: 600px;
 	margin: 0.5rem auto 0;
-	box-shadow: 0 10px 34px rgba(0, 0, 0, 0.16);
+	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
 }
-/* Identity crown — avatar, handle, name, rank stacked and centered like a card face. */
-.trainer-card__header {
+
+/* Live-foil header band — the holo signature. .foil-surface supplies the drifting
+   iridescent fill + the reduced-motion guard; dark ink reads on the bright foil
+   (foil is fixed-hex, so this holds in both themes). */
+.trainer-card__band {
 	display: flex;
-	flex-direction: column;
 	align-items: center;
-	text-align: center;
-	gap: 0.6rem;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.6rem 1.15rem;
+	color: #17122b;
+	font-family: var(--font-display);
 }
-.trainer-card__avatar {
+.trainer-card__band-label {
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	font-size: 0.82rem;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.trainer-card__idno {
+	font-family: var(--font-mono);
+	font-weight: 600;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+}
+.trainer-card__idno b {
+	font-weight: 800;
+	margin-left: 0.35em;
+	letter-spacing: 0.12em;
+}
+
+.trainer-card__main {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: 1.1rem;
+	padding: 1.25rem 1.25rem 0.5rem;
+}
+/* Portrait in an iridescent foil rim. */
+.trainer-card__photo {
 	position: relative;
 	flex: 0 0 auto;
+	padding: 3px;
+	border-radius: 50%;
+	background: var(--foil);
+	background-size: 200% 100%;
 }
-/* Owner-only 📷 badge hugging the avatar; the file input is visually hidden. */
+.trainer-card__photo .avatar {
+	display: block;
+}
+/* Owner-only 📷 badge hugging the portrait; the file input is visually hidden. */
 .trainer-card__edit-photo {
 	position: absolute;
-	right: 2px;
-	bottom: 2px;
-	width: 28px;
-	height: 28px;
+	right: 0;
+	bottom: 0;
+	width: 30px;
+	height: 30px;
 	border-radius: 50%;
 	background: var(--surface);
 	border: 1px solid var(--hairline);
 	display: grid;
 	place-items: center;
 	cursor: pointer;
-	font-size: 0.8rem;
+	font-size: 0.82rem;
 	line-height: 1;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
@@ -3946,70 +3984,111 @@ a {
 	opacity: 0;
 	pointer-events: none;
 }
-.trainer-card__id {
+.trainer-card__identity {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
+	align-items: flex-start;
 	gap: 0.3rem;
+	min-width: 0;
+}
+.trainer-card__handle {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
+	color: var(--muted);
 }
 .trainer-card__name {
 	font-family: var(--font-display);
-	font-size: 2.25rem;
+	font-size: clamp(1.9rem, 6vw, 2.6rem);
 	font-weight: 800;
-	line-height: 1.02;
-	letter-spacing: -0.01em;
-	margin: 0;
-}
-/* Hero — completion ring beside a compact 2x2 stat grid, centered together. */
-.trainer-card__hero {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 1.5rem;
-	flex-wrap: wrap;
-	padding: 0.25rem 0 0.5rem;
-}
-.trainer-card__stats {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(118px, 1fr));
-	gap: 0.6rem;
-	margin: 0;
-	flex: 0 1 320px;
-}
-.trainer-card__stat {
-	background: color-mix(in srgb, var(--ink) 4%, transparent);
-	border: 1px solid var(--hairline);
-	border-radius: 14px;
-	padding: 0.7rem 0.5rem;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 0.15rem;
-}
-.trainer-card__stat-value {
-	font-family: var(--font-mono);
-	font-size: 1.35rem;
-	font-weight: 700;
 	line-height: 1;
+	letter-spacing: -0.02em;
 	margin: 0;
+	overflow-wrap: anywhere;
 }
-.trainer-card__stat-label {
-	font-size: 0.7rem;
-	color: var(--muted);
+.trainer-card__meter {
+	flex: 0 0 auto;
+}
+/* Living Dex meter — reuse the Phase H ring, sized down for the card corner. */
+.trainer-card__ring.progress-ring {
+	width: 104px;
+	height: 104px;
+}
+.trainer-card__ring .progress-ring__center {
+	inset: 11px;
+}
+.trainer-card__ring .progress-ring__pct {
+	font-size: 1.25rem;
+}
+.trainer-card__ring .progress-ring__label {
+	font-size: 0.58rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+/* Device-style stat readout — labeled fields like a license, mono numerals. */
+.trainer-card__readout {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 0.35rem 1.25rem;
+	margin: 0.25rem 1.25rem 0;
+	padding: 0.75rem 0;
+	border-top: 1px solid var(--hairline);
+	border-bottom: 1px solid var(--hairline);
+}
+.trainer-card__field {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+.trainer-card__field-label {
+	font-size: 0.72rem;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
+	color: var(--muted);
+}
+.trainer-card__field-value {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: 1.1rem;
+	font-weight: 700;
+}
+
+/* Detail sections live inside the card body, centered for a cohesive collectible. */
+.trainer-card .fingerprint {
+	padding: 0 1.25rem;
 }
 .trainer-card__trophies {
+	padding: 0 1.25rem 1.25rem;
 	margin-top: 1rem;
 }
-/* Center the detail sections within the bounded card so it reads as one
-   cohesive collectible rather than a left-aligned dashboard. */
 .trainer-card .ribbon-section__title,
 .trainer-card .fingerprint__note {
 	text-align: center;
 }
 .trainer-card .fingerprint__body {
 	justify-content: center;
+}
+
+/* Stack the header on narrow screens: portrait + identity, meter beneath. */
+@media (max-width: 520px) {
+	.trainer-card__main {
+		grid-template-columns: auto 1fr;
+		grid-template-areas: "photo identity" "meter meter";
+	}
+	.trainer-card__photo {
+		grid-area: photo;
+	}
+	.trainer-card__identity {
+		grid-area: identity;
+	}
+	.trainer-card__meter {
+		grid-area: meter;
+		justify-self: center;
+		margin-top: 0.25rem;
+	}
 }
 
 /* ---------- Trainer share row (Foil Phase 2; share image is Phase K) ---------- */

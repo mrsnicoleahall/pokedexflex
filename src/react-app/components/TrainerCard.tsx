@@ -1,7 +1,9 @@
-// The Trainer Card (Foil Phase 2) — the redesign's signature hero surface, shared
-// by the public profile, the VS screen (later), and the Phase K share image. Foil
-// is applied only to the card edge (.foil-edge) and the display name (.foil-text);
-// everything else uses the neutral theme tokens + the type palette.
+// The Trainer Card (Foil Phase 2) — modeled on the in-game Pokémon Trainer Card:
+// a holofoil license with a live-foil header band, a 5-digit ID No., a framed
+// portrait, the trainer name in holo, a Living Dex meter, and a device-style stat
+// readout. Reused later by the VS screen + the Phase K share image. The foil is the
+// signature — the drifting band (.foil-surface), the edge ring (.foil-edge), the
+// name (.foil-text), and the portrait rim — everything else stays quiet.
 
 import type { PublicProfileDto } from "../api";
 import { formatPct } from "../stats/statsDisplay";
@@ -20,6 +22,14 @@ type TrainerCardProps = {
 	onPhotoSelected?: (file: File) => void;
 };
 
+// The stable 5-digit "ID No." every in-game Trainer Card carries, derived from the
+// opaque account id. Deterministic, exposes no PII (it's a hash, not the id).
+function trainerIdNo(userId: string): string {
+	let h = 0;
+	for (let i = 0; i < userId.length; i++) h = (Math.imul(h, 31) + userId.charCodeAt(i)) >>> 0;
+	return String(h % 100000).padStart(5, "0");
+}
+
 export function TrainerCard({ profile, editable = false, avatarVersion, onPhotoSelected }: TrainerCardProps) {
 	const { stats } = profile;
 	const name = profile.displayName ?? "Trainer";
@@ -27,8 +37,15 @@ export function TrainerCard({ profile, editable = false, avatarVersion, onPhotoS
 
 	return (
 		<section className="trainer-card foil-edge" aria-label={`${name}'s trainer card`}>
-			<header className="trainer-card__header">
-				<div className="trainer-card__avatar">
+			<header className="trainer-card__band foil-surface">
+				<span className="trainer-card__band-label">Trainer Card</span>
+				<span className="trainer-card__idno">
+					ID<b>{trainerIdNo(profile.userId)}</b>
+				</span>
+			</header>
+
+			<div className="trainer-card__main">
+				<div className="trainer-card__photo">
 					<Avatar
 						userId={profile.userId}
 						displayName={profile.displayName}
@@ -37,7 +54,7 @@ export function TrainerCard({ profile, editable = false, avatarVersion, onPhotoS
 						version={avatarVersion}
 					/>
 					{editable && onPhotoSelected && (
-						<label className="trainer-card__edit-photo" aria-label="Change profile photo" title="Change photo">
+						<label className="trainer-card__edit-photo" aria-label="Change profile photo">
 							<span aria-hidden="true">📷</span>
 							<input
 								type="file"
@@ -51,38 +68,40 @@ export function TrainerCard({ profile, editable = false, avatarVersion, onPhotoS
 						</label>
 					)}
 				</div>
-				<div className="trainer-card__id">
-					<p className="hero__eyebrow">@{profile.handle}</p>
+
+				<div className="trainer-card__identity">
+					<p className="trainer-card__handle">@{profile.handle}</p>
 					<h1 className="trainer-card__name foil-text">{name}</h1>
 					<RankBadge trainerScore={profile.trainerScore} rank={profile.rank} size="sm" />
 				</div>
-			</header>
 
-			<div className="trainer-card__hero">
-				<div
-					className="progress-ring trainer-card__ring"
-					style={{ ["--pct" as string]: String(ringPct) }}
-					role="img"
-					aria-label={`Living dex ${formatPct(stats.completion.pct)} complete`}
-				>
-					<div className="progress-ring__center">
-						<span className="progress-ring__pct">{formatPct(stats.completion.pct)}</span>
-						<span className="progress-ring__label">complete</span>
+				<div className="trainer-card__meter">
+					<div
+						className="progress-ring trainer-card__ring"
+						style={{ ["--pct" as string]: String(ringPct) }}
+						role="img"
+						aria-label={`Living Dex ${formatPct(stats.completion.pct)} complete`}
+					>
+						<div className="progress-ring__center">
+							<span className="progress-ring__pct">{formatPct(stats.completion.pct)}</span>
+							<span className="progress-ring__label">Living Dex</span>
+						</div>
 					</div>
 				</div>
-				<dl className="trainer-card__stats">
-					<CardStat label="Dex" value={stats.dexCount} />
-					<CardStat label="Shiny" value={stats.shinySpeciesCount} />
-					<CardStat label="Specimens" value={stats.specimenCount} />
-					<CardStat label="Ribbons" value={stats.ribbonCount} />
-				</dl>
 			</div>
+
+			<dl className="trainer-card__readout">
+				<ReadoutField label="Pokédex" value={stats.dexCount} />
+				<ReadoutField label="Shiny" value={stats.shinySpeciesCount} />
+				<ReadoutField label="Specimens" value={stats.specimenCount} />
+				<ReadoutField label="Ribbons" value={stats.ribbonCount} />
+			</dl>
 
 			<ByTypeDonut byType={stats.byType} />
 
 			{profile.showcase.length > 0 && (
 				<section className="trainer-card__trophies" aria-label="Ribbon showcase">
-					<h2 className="ribbon-section__title">Trophy Wall</h2>
+					<h2 className="ribbon-section__title">Hall of Fame</h2>
 					<div className="trophy-wall__grid">
 						{profile.showcase.map((r) => (
 							<div className="trophy-wall__slot" key={r.id}>
@@ -97,11 +116,11 @@ export function TrainerCard({ profile, editable = false, avatarVersion, onPhotoS
 	);
 }
 
-function CardStat({ label, value }: { label: string; value: number }) {
+function ReadoutField({ label, value }: { label: string; value: number }) {
 	return (
-		<div className="trainer-card__stat">
-			<dd className="trainer-card__stat-value">{value.toLocaleString()}</dd>
-			<dt className="trainer-card__stat-label">{label}</dt>
+		<div className="trainer-card__field">
+			<dt className="trainer-card__field-label">{label}</dt>
+			<dd className="trainer-card__field-value">{value.toLocaleString()}</dd>
 		</div>
 	);
 }

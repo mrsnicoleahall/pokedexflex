@@ -725,6 +725,9 @@ export type PublicProfileStats = {
 	shinySpeciesCount: number;
 	specimenCount: number;
 	ribbonCount: number;
+	completion: { owned: number; total: number; pct: number }; // pct is a 0..1 fraction
+	byType: Record<string, number>;      // owned distinct species per lowercase type (sparse)
+	totalByType: Record<string, number>; // reference-dex species per type (sparse)
 };
 
 export type PublicProfileDto = {

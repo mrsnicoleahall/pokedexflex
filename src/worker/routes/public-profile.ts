@@ -7,6 +7,7 @@ import { getFavoritesEnriched } from "../profile/favorites-store";
 import { getShowcase } from "../ribbons/incentive-store";
 import { trainerScoreFor, rankFor } from "../ribbons/scoring";
 import { computeRibbons, buildCollectionSummary, buildReferenceData } from "../ribbons/collection-summary";
+import { buildOwnedBreakdown, buildReferenceTotals } from "../ribbons/breakdown";
 
 export const publicProfileRoutes = new Hono<{ Bindings: Env }>();
 
@@ -41,6 +42,11 @@ publicProfileRoutes.get("/:handle", async (c) => {
 
   const favorites = await getFavoritesEnriched(db, user.id);
 
+  const { byType } = buildOwnedBreakdown(summary.speciesIds, ref);
+  const { totalByType } = buildReferenceTotals(ref);
+  const ownedCount = summary.speciesIds.size;
+  const refTotal = ref.species.length;
+
   return c.json({
     profile: {
       userId: user.id, // ONLY exposed so the client can fetch the public avatar image
@@ -57,6 +63,9 @@ publicProfileRoutes.get("/:handle", async (c) => {
         shinySpeciesCount: summary.shinySpeciesIds.size,
         specimenCount: summary.specimenCount,
         ribbonCount: earned.length,
+        completion: { owned: ownedCount, total: refTotal, pct: refTotal > 0 ? ownedCount / refTotal : 0 },
+        byType,
+        totalByType,
       },
     },
   });

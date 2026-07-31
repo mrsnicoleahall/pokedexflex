@@ -3816,3 +3816,81 @@ a {
 		animation: none;
 	}
 }
+
+/* ---------- Collection fingerprint donut (Foil Phase 2) ---------- */
+
+.fingerprint {
+	margin-top: 1.25rem;
+}
+.fingerprint__body {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+}
+/* Multi-slice type donut. The per-type stop list is injected as --stops by the
+   component; a centered surface disc punches the hole so it reads as a ring. */
+.fingerprint__donut {
+	--stops: transparent 0% 100%;
+	position: relative;
+	width: 160px;
+	height: 160px;
+	border-radius: 50%;
+	background: conic-gradient(from -90deg, var(--stops));
+	flex: 0 0 auto;
+}
+.fingerprint__hole {
+	position: absolute;
+	inset: 22px;
+	border-radius: 50%;
+	background: var(--surface);
+	display: grid;
+	place-items: center;
+	text-align: center;
+}
+.fingerprint__hole-value {
+	font-size: 1.6rem;
+	font-weight: 800;
+	line-height: 1;
+}
+.fingerprint__hole-label {
+	font-size: 0.75rem;
+	color: var(--muted);
+}
+.fingerprint__legend {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	min-width: 160px;
+}
+.fingerprint__legend-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.fingerprint__swatch {
+	display: inline-grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 6px;
+	flex: 0 0 auto;
+}
+.fingerprint__legend-type {
+	text-transform: capitalize;
+	font-size: 0.9rem;
+}
+.fingerprint__legend-count {
+	margin-left: auto;
+	font-family: var(--font-mono);
+	font-size: 0.85rem;
+	color: var(--muted);
+}
+.fingerprint__note {
+	margin-top: 0.6rem;
+	font-size: 0.78rem;
+	color: var(--muted);
+}

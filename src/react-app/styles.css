@@ -3894,3 +3894,99 @@ a {
 	font-size: 0.78rem;
 	color: var(--muted);
 }
+
+/* ---------- Trainer Card (Foil Phase 2) ---------- */
+
+/* .foil-edge (Phase 1) draws the iridescent 1px ring; this styles the fill. */
+.trainer-card {
+	background: var(--surface);
+	border-radius: 20px;
+	padding: 1.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+.trainer-card__header {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.trainer-card__avatar {
+	position: relative;
+	flex: 0 0 auto;
+}
+/* Owner-only 📷 badge overlapping the avatar; the file input is visually hidden. */
+.trainer-card__edit-photo {
+	position: absolute;
+	right: -4px;
+	bottom: -4px;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: var(--surface);
+	border: 1px solid var(--hairline);
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+	font-size: 0.9rem;
+	line-height: 1;
+}
+.trainer-card__edit-photo input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+.trainer-card__id {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+.trainer-card__name {
+	font-family: var(--font-display);
+	font-size: 2rem;
+	font-weight: 800;
+	line-height: 1.05;
+	margin: 0;
+}
+.trainer-card__hero {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+	padding: 0.75rem 0;
+}
+.trainer-card__stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(96px, 1fr));
+	gap: 0.75rem;
+	margin: 0;
+	flex: 1 1 200px;
+}
+.trainer-card__stat {
+	background: color-mix(in srgb, var(--ink) 4%, transparent);
+	border: 1px solid var(--hairline);
+	border-radius: 12px;
+	padding: 0.6rem 0.8rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+}
+.trainer-card__stat-value {
+	font-family: var(--font-mono);
+	font-size: 1.4rem;
+	font-weight: 700;
+	line-height: 1;
+	margin: 0;
+}
+.trainer-card__stat-label {
+	font-size: 0.75rem;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.trainer-card__trophies {
+	margin-top: 1rem;
+}

@@ -48,8 +48,8 @@ export function ByTypeDonut({ byType }: { byType: Record<string, number> }) {
 						const color = typeColor(row.type);
 						return (
 							<li className="fingerprint__legend-row" key={row.type}>
-								<span className="fingerprint__swatch" style={{ background: color }}>
-									<TypeIcon type={row.type} color={getContrastText(color)} size={12} aria-hidden />
+								<span className="fingerprint__swatch" style={{ background: color }} aria-hidden="true">
+									<TypeIcon type={row.type} color={getContrastText(color)} size={12} />
 								</span>
 								<span className="fingerprint__legend-type">{row.type}</span>
 								<span className="fingerprint__legend-count">{row.count}</span>

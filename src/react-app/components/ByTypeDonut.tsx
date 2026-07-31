@@ -14,6 +14,7 @@ const LEGEND_LIMIT = 6;
 export function ByTypeDonut({ byType }: { byType: Record<string, number> }) {
 	const slices = buildDonutSlices(byType, TYPE_ORDER);
 	const legend = buildTypeLegend(byType, LEGEND_LIMIT);
+	const extra = slices.length - legend.length;
 
 	if (slices.length === 0) {
 		return (
@@ -25,6 +26,7 @@ export function ByTypeDonut({ byType }: { byType: Record<string, number> }) {
 	}
 
 	const stops = donutGradientStops(slices, typeColor);
+	const donutAriaLabel = `Owned species by type. Leading: ${legend.map((r) => `${r.type} ${r.count}`).join(", ")}${extra > 0 ? `, and ${extra} more type${extra === 1 ? "" : "s"}` : ""}.`;
 
 	return (
 		<section className="fingerprint" aria-label="Collection fingerprint">
@@ -34,7 +36,7 @@ export function ByTypeDonut({ byType }: { byType: Record<string, number> }) {
 					className="fingerprint__donut"
 					style={{ ["--stops" as string]: stops }}
 					role="img"
-					aria-label={`Owned species across ${slices.length} types`}
+					aria-label={donutAriaLabel}
 				>
 					<div className="fingerprint__hole">
 						<span className="fingerprint__hole-value">{slices.length}</span>
@@ -42,19 +44,22 @@ export function ByTypeDonut({ byType }: { byType: Record<string, number> }) {
 					</div>
 				</div>
 				<ul className="fingerprint__legend">
-					{legend.map((row) => (
-						<li className="fingerprint__legend-row" key={row.type}>
-							<span className="fingerprint__swatch" style={{ background: typeColor(row.type) }}>
-								<TypeIcon type={row.type} color={getContrastText(typeColor(row.type))} size={12} />
-							</span>
-							<span className="fingerprint__legend-type">{row.type}</span>
-							<span className="fingerprint__legend-count">{row.count}</span>
-						</li>
-					))}
+					{legend.map((row) => {
+						const color = typeColor(row.type);
+						return (
+							<li className="fingerprint__legend-row" key={row.type}>
+								<span className="fingerprint__swatch" style={{ background: color }}>
+									<TypeIcon type={row.type} color={getContrastText(color)} size={12} aria-hidden />
+								</span>
+								<span className="fingerprint__legend-type">{row.type}</span>
+								<span className="fingerprint__legend-count">{row.count}</span>
+							</li>
+						);
+					})}
 				</ul>
 			</div>
 			<p className="fingerprint__note">
-				Distribution, not a total — dual-type species count under both types.
+				Distribution, not a total — dual-type species count under both types.{extra > 0 && ` +${extra} more type${extra === 1 ? "" : "s"} in the ring.`}
 			</p>
 		</section>
 	);
